@@ -15,7 +15,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      
       - name: Prepare project
         run: |
           mkdir www
@@ -24,6 +23,12 @@ jobs:
           echo '{"appId":"com.awshaa.eye","appName":"العين","webDir":"www"}' > capacitor.config.json
           npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
           npx cap add android
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for d in $RES/mipmap-*; do
+            cp icon-512.png $d/ic_launcher.png
+            cp icon-512.png $d/ic_launcher_round.png
+          done
       - name: Build
         run: |
           cd android
