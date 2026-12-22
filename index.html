@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17132b"><title>العين</title>
+<meta name="theme-color" content="#17132b">
+<meta name="color-scheme" content="dark"><title>العين</title>
 <style>
 :root{color-scheme:dark;--bg:#100e1d;--panel:#201b35;--accent:#a78bfa;--gold:#f7c96b;--muted:#c5bddb}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#30234c 0,#100e1d 60%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;padding:22px 16px 40px}
@@ -13,7 +14,8 @@ button{border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:
 button:disabled{opacity:.4;cursor:not-allowed}.primary{width:100%;background:var(--gold);color:#241a08;margin-top:10px}.secondary{background:#41365e;color:#fff}.danger{background:#6b314d;color:white}.player{display:flex;align-items:center;justify-content:space-between;background:#151126;border-radius:12px;padding:10px 12px;margin:7px 0}.player button{padding:8px 12px}.muted{color:var(--muted);font-size:14px}.hidden{display:none!important}.big{font-size:25px;font-weight:800;text-align:center;margin:16px 0}.reveal{min-height:180px;display:grid;place-items:center;text-align:center;background:#151126;border-radius:18px;padding:18px;margin:12px 0}.reveal .symbol{font-size:64px}.progress{height:7px;background:#403657;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--gold);width:0}.pill{display:inline-block;border-radius:99px;background:#3b3157;padding:6px 11px;color:#e7ddff;font-size:13px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{width:100%}.dare{font-size:21px;line-height:1.7}.footer{text-align:center;color:#a99fbd;font-size:12px;margin-top:22px}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#171322">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 
@@ -48,7 +50,7 @@ padding:11px 13px;margin:0 auto 16px;max-width:520px;box-shadow:0 8px 24px #0003
 <h2 style="margin-top:15px">دور اللاعب</h2>
 <p class="muted">خلّي الموبايل مع اللاعب المكتوب اسمه فقط. بعد ما يشوف دوره يضغط «تم» ويسلّم الموبايل للي بعده.</p>
 <div class="progress"><span id="progressBar"></span></div>
-<div id="privatePanel" class="reveal" style="min-height:270px;touch-action:pan-y">
+<div id="privatePanel" class="reveal" style="min-height:270px;touch-action:none">
   <div><div class="symbol">👤</div><div class="big" id="currentName">اسم اللاعب</div><div class="muted">اسحب لأعلى عشان تكشف دورك</div></div>
 </div>
 <button id="revealRole" class="primary">اسحب لأعلى / اكشف دوري</button>
@@ -59,6 +61,7 @@ padding:11px 13px;margin:0 auto 16px;max-width:520px;box-shadow:0 8px 24px #0003
 <h2>انتهت الجولة؟</h2>
 <p class="muted">اتفقوا بينكم خارج التطبيق مين الغمّاز. التطبيق لا يراقب الغمز ولا يحدد الفائز.</p>
 <div class="actions"><button id="showDares">أحكام اللاعبين</button><button id="nextRound" class="secondary">جولة جديدة</button></div>
+<button id="backSetup" class="secondary" style="width:100%;margin-top:9px">تعديل اللاعبين</button>
 <div id="dareArea" class="hidden" style="margin-top:18px">
 <p class="muted">مرّروا الموبايل. كل لاعب يختار اسمه ويكشف حكمه وحده.</p>
 <div id="darePlayers"></div><div id="dareReveal" class="reveal"><div class="muted">اختار لاعبًا لعرض حكمه</div></div>
@@ -68,22 +71,28 @@ padding:11px 13px;margin:0 auto 16px;max-width:520px;box-shadow:0 8px 24px #0003
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let names=[],round=1,eyeIndex=-1,seen=new Set(),dares={},currentPlayer=0,roleShown=false;
-const daresList=["قلّد مذيع كورة مصري بيعلّق على ماتش بين اتنين قاعدين ساكتين لمدة 20 ثانية.", "اعمل إعلان تلفزيوني عن كوباية مية كأنها أغلى اختراع في العالم.", "احكي موقف عادي حصل لك كأنه فضيحة الموسم.", "قلّد واحد بيحاول يصحي صاحبه من النوم وهو متأخر على الشغل.", "غنّي أي أغنية معروفة بصوت مذيع نشرة أخبار.", "اتكلم لمدة 20 ثانية كأنك بتبيع شبشب في إعلان فاخر.", "اعمل وشّ واحد شاف سعر حاجة كان فاكرها رخيصة.", "قلّد مدرس بيحاول يسكت فصل كله بيتكلم.", "اقنعنا إن الكشري لازم يتاكل بالشوكة والسكينة في مطعم خمس نجوم.", "احكي نكتة، ولو محدش ضحك قدّم اعتذار رسمي للجمهور.", "اعمل مشهد واحد بيكلم خدمة العملاء عشان النت فاصل.", "قلّد شخص بيقول «أنا جاي في الطريق» وهو لسه في البيت.", "قدّم نشرة جو عن حالة الطقس في التلاجة.", "اتكلم كأنك مذيع بيعلن نتيجة ماتش والنتيجة صفر لصفر.", "اعمل مقابلة صحفية مع فردة شبشب ضايعة.", "اختار لاعب وامدحه مدح مبالغ فيه لمدة 15 ثانية.", "قول اسمك كأنك نجم داخل مهرجان سينمائي.", "مثّل إنك بتدور على الموبايل والموبايل في إيدك.", "اعمل إعلان عن مخدة بتخليك تنام حتى لو عندك شغل.", "قلّد صوت حد بيحاول يفتح كيس شيبسي من غير ما حد يسمعه.", "احكي عن آخر أكلة أكلتها كأنك ناقد مطاعم عالمي.", "اعمل فرحة لاعب سجل جون في آخر ثانية من غير ما تتحرك من مكانك.", "اتكلم دقيقة؟ لا، 20 ثانية من غير ما تقول كلمة «أنا».", "اعمل مشهد واحد نسي هو داخل الأوضة ليه.", "قلّد واحد بيحاول يبان فاهم في موضوع مش فاهم منه حاجة.", "اعمل حوار بينك وبين المنبّه الصبح.", "قول جملة «الشاي برد» بخمس مشاعر مختلفة.", "قدّم نفسك كمرشح لرئاسة اتحاد تنظيم الطوابير.", "اعمل إعلان عن كرسي عادي كأنه عربية رياضية.", "مثّل إنك بتشرح لجدتك إزاي تعمل تحديث للموبايل.", "قلّد مشجع خسر فريقه وبيحاول يتقبل النتيجة.", "احكي قصة قصيرة لازم يكون فيها بطاطس ومفتاح وأتوبيس.", "اعمل مذيع برنامج طبخ بيشرح طريقة عمل سندوتش جبنة.", "اختار كلمة عادية وكررها كأنها أهم اكتشاف علمي.", "مثّل إنك بتطلب خصم من بائع ومش عايز تزعلّه.", "اعمل مشهد واحد صاحي من النوم ومش فاكر هو فين.", "قول مجاملة لكل لاعب في المجموعة من غير ما تكرر نفسك.", "قلّد واحد بيحاول ياخد صورة حلوة وكل الصور طالعة وحشة.", "اعمل تعليق رياضي على شخص بيصب كوباية شاي.", "اتكلم كأنك روبوت مصري بيحاول يفهم الإفيه.", "اقنعنا إن يوم الاتنين أحلى يوم في الأسبوع.", "مثّل إنك بتشرح لواحد أجنبي يعني إيه «معلش» بالمصري.", "اعمل إعلان عن ريموت التلفزيون اللي دايمًا بيختفي.", "احكي عن مشوار السوبر ماركت كأنه رحلة إنقاذ عالمية.", "قلّد واحد بيحاول يخبي إنه جعان.", "اعمل تحية رسمية جدًا للمجموعة كأنك داخل اجتماع مهم.", "غنّي جملة «فين الشاحن؟» على لحن من اختيارك.", "مثّل إنك كسبت مليون جنيه وبعدها اكتشفت إنها لعبة.", "اعمل مشهد مكالمة بتقول فيها «خمس دقايق وأكون عندك» بثقة شديدة.", "اختار لاعب وخليه يديك كلمة، وارتجل بيها إعلان مضحك.", "احكي موقف محرج بسيط أو اخترع موقف خيالي، من غير ذكر أسرار حد."];
-function makeDare(){return daresList[Math.floor(Math.random()*daresList.length)]}
-function renderNames(){$('players').innerHTML='';names.forEach((n,i)=>{let d=document.createElement('div');d.className='player';let a=document.createElement('span');a.textContent=(i+1)+'. '+n;let b=document.createElement('button');b.className='secondary';b.textContent='حذف';b.onclick=()=>{names.splice(i,1);renderNames()};d.append(a,b);$('players').append(d)});$('startBtn').disabled=names.length<3}
+let passLock=false,names=[],round=1,eyeIndex=-1,seen=new Set(),dares={},currentPlayer=0,roleShown=false;
+const daresList=["قلّد مذيع كورة مصري بيعلّق على ماتش بين اتنين قاعدين ساكتين لمدة 20 ثانية.", "اعمل إعلان تلفزيوني عن كوباية مية كأنها أغلى اختراع في العالم.", "احكي موقف عادي حصل لك كأنه فضيحة الموسم.", "قلّد واحد بيحاول يصحي صاحبه من النوم وهو متأخر على الشغل.", "غنّي أي أغنية معروفة بصوت مذيع نشرة أخبار.", "اتكلم لمدة 20 ثانية كأنك بتبيع شبشب في إعلان فاخر.", "اعمل وشّ واحد شاف سعر حاجة كان فاكرها رخيصة.", "قلّد مدرس بيحاول يسكت فصل كله بيتكلم.", "اقنعنا إن الكشري لازم يتاكل بالشوكة والسكينة في مطعم خمس نجوم.", "احكي نكتة، ولو محدش ضحك قدّم اعتذار رسمي للجمهور.", "اعمل مشهد واحد بيكلم خدمة العملاء عشان النت فاصل.", "قلّد شخص بيقول «أنا جاي في الطريق» وهو لسه في البيت.", "قدّم نشرة جو عن حالة الطقس في التلاجة.", "اتكلم كأنك مذيع بيعلن نتيجة ماتش والنتيجة صفر لصفر.", "اعمل مقابلة صحفية مع فردة شبشب ضايعة.", "اختار لاعب وامدحه مدح مبالغ فيه لمدة 15 ثانية.", "قول اسمك كأنك نجم داخل مهرجان سينمائي.", "مثّل إنك بتدور على الموبايل والموبايل في إيدك.", "اعمل إعلان عن مخدة بتخليك تنام حتى لو عندك شغل.", "قلّد صوت حد بيحاول يفتح كيس شيبسي من غير ما حد يسمعه.", "احكي عن آخر أكلة أكلتها كأنك ناقد مطاعم عالمي.", "اعمل فرحة لاعب سجل جون في آخر ثانية من غير ما تتحرك من مكانك.", "اتكلم لمدة 20 ثانية من غير ما تقول كلمة «أنا» ولا مرة.", "اعمل مشهد واحد نسي هو داخل الأوضة ليه.", "قلّد واحد بيحاول يبان فاهم في موضوع مش فاهم منه حاجة.", "اعمل حوار بينك وبين المنبّه الصبح.", "قول جملة «الشاي برد» بخمس مشاعر مختلفة.", "قدّم نفسك كمرشح لرئاسة اتحاد تنظيم الطوابير.", "اعمل إعلان عن كرسي عادي كأنه عربية رياضية.", "مثّل إنك بتشرح لجدتك إزاي تعمل تحديث للموبايل.", "قلّد مشجع خسر فريقه وبيحاول يتقبل النتيجة.", "احكي قصة قصيرة لازم يكون فيها بطاطس ومفتاح وأتوبيس.", "اعمل مذيع برنامج طبخ بيشرح طريقة عمل سندوتش جبنة.", "اختار كلمة عادية وكررها كأنها أهم اكتشاف علمي.", "مثّل إنك بتطلب خصم من بائع ومش عايز تزعلّه.", "اعمل مشهد واحد صاحي من النوم ومش فاكر هو فين.", "قول مجاملة لكل لاعب في المجموعة من غير ما تكرر نفسك.", "قلّد واحد بيحاول ياخد صورة حلوة وكل الصور طالعة وحشة.", "اعمل تعليق رياضي على شخص بيصب كوباية شاي.", "اتكلم كأنك روبوت مصري بيحاول يفهم الإفيه.", "اقنعنا إن يوم الاتنين أحلى يوم في الأسبوع.", "مثّل إنك بتشرح لواحد أجنبي يعني إيه «معلش» بالمصري.", "اعمل إعلان عن ريموت التلفزيون اللي دايمًا بيختفي.", "احكي عن مشوار السوبر ماركت كأنه رحلة إنقاذ عالمية.", "قلّد واحد بيحاول يخبي إنه جعان.", "اعمل تحية رسمية جدًا للمجموعة كأنك داخل اجتماع مهم.", "غنّي جملة «فين الشاحن؟» على لحن من اختيارك.", "مثّل إنك كسبت مليون جنيه وبعدها اكتشفت إنها لعبة.", "اعمل مشهد مكالمة بتقول فيها «خمس دقايق وأكون عندك» بثقة شديدة.", "اختار لاعب وخليه يديك كلمة، وارتجل بيها إعلان مضحك.", "احكي موقف محرج بسيط أو اخترع موقف خيالي، من غير ذكر أسرار حد."];
+let dareBag=[];
+function makeDare(){if(!dareBag.length){dareBag=daresList.map((_,i)=>i);for(let i=dareBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dareBag[i],dareBag[j]]=[dareBag[j],dareBag[i]]}}return daresList[dareBag.pop()]}
+function saveNames(){try{localStorage.setItem('eye_names',JSON.stringify(names))}catch(e){}}
+function renderNames(){saveNames();$('players').innerHTML='';names.forEach((n,i)=>{let d=document.createElement('div');d.className='player';let a=document.createElement('span');a.textContent=(i+1)+'. '+n;let b=document.createElement('button');b.className='secondary';b.textContent='حذف';b.onclick=()=>{names.splice(i,1);renderNames()};d.append(a,b);$('players').append(d)});$('startBtn').disabled=names.length<3}
 function add(){let n=$('nameInput').value.trim();if(!n)return;if(names.length>=10){alert('الحد الأقصى 10 لاعبين');return}if(names.some(x=>x.toLowerCase()===n.toLowerCase())){alert('الاسم موجود بالفعل');return}names.push(n);$('nameInput').value='';renderNames()}
 $('addBtn').onclick=add;$('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
-function startRound(){eyeIndex=Math.floor(Math.random()*names.length);seen=new Set();dares={};currentPlayer=0;roleShown=false;$('setup').classList.add('hidden');$('after').classList.add('hidden');$('play').classList.remove('hidden');$('roundLabel').textContent='الجولة '+round;$('countLabel').textContent=names.length+' لاعبين';renderTurn()}
+function startRound(){$('dareReveal').innerHTML='<div class="muted">اختار لاعبًا لعرض حكمه</div>';eyeIndex=Math.floor(Math.random()*names.length);seen=new Set();dares={};currentPlayer=0;roleShown=false;$('setup').classList.add('hidden');$('after').classList.add('hidden');$('play').classList.remove('hidden');$('roundLabel').textContent='الجولة '+round;$('countLabel').textContent=names.length+' لاعبين';renderTurn()}
 function renderTurn(){roleShown=false;$('privatePanel').innerHTML='<div><div class="symbol">👤</div><div class="big">'+escapeHtml(names[currentPlayer])+'</div><div class="muted">اسحب لأعلى عشان تكشف دورك</div></div>';$('revealRole').classList.remove('hidden');$('passPhone').classList.add('hidden');$('progressBar').style.width=(seen.size/names.length*100)+'%';$('turnStatus').textContent='اللاعب '+(currentPlayer+1)+' من '+names.length}
 function escapeHtml(x){return x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function reveal(){if(roleShown)return;roleShown=true;if(window.eyeRevealSound)window.eyeRevealSound();let isEye=currentPlayer===eyeIndex;$('privatePanel').innerHTML='<div><div class="symbol">'+(isEye?'👁️':'🙈')+'</div><div class="big">'+(isEye?'معاك العين!':'مش معاك العين')+'</div><div class="muted">احفظ دورك في سرك. لا تسلّم الموبايل قبل الضغط على «تم».</div></div>';$('revealRole').classList.add('hidden');$('passPhone').classList.remove('hidden')}
 $('revealRole').onclick=reveal;
-let touchY=null;$('privatePanel').addEventListener('touchstart',e=>{touchY=e.touches[0].clientY},{passive:true});$('privatePanel').addEventListener('touchend',e=>{if(touchY!==null && touchY-e.changedTouches[0].clientY>35)reveal();touchY=null},{passive:true});
-$('passPhone').onclick=()=>{if(!roleShown)return;seen.add(currentPlayer);currentPlayer++;if(currentPlayer<names.length){renderTurn()}else{$('privatePanel').innerHTML='<div><div class="symbol">🎉</div><div class="big">كل اللاعبين كشفوا أدوارهم!</div><div class="muted">انتهى توزيع الأدوار. اتفقوا بينكم مين الغمّاز.</div></div>';$('passPhone').classList.add('hidden');$('revealRole').classList.add('hidden');setTimeout(()=>{$('play').classList.add('hidden');$('after').classList.remove('hidden')},1200)}};
+let touchY=null;$('privatePanel').addEventListener('touchstart',e=>{touchY=e.touches[0].clientY},{passive:true});let mY=null;$('privatePanel').addEventListener('mousedown',e=>{mY=e.clientY});window.addEventListener('mouseup',e=>{if(mY!==null&&mY-e.clientY>35&&!$('play').classList.contains('hidden'))reveal();mY=null});
+$('privatePanel').addEventListener('touchend',e=>{if(touchY!==null && touchY-e.changedTouches[0].clientY>35)reveal();touchY=null},{passive:true});
+$('passPhone').onclick=()=>{if(!roleShown||passLock)return;passLock=true;setTimeout(()=>{passLock=false},350);seen.add(currentPlayer);currentPlayer++;if(currentPlayer<names.length){renderTurn()}else{$('privatePanel').innerHTML='<div><div class="symbol">🎉</div><div class="big">كل اللاعبين كشفوا أدوارهم!</div><div class="muted">انتهى توزيع الأدوار. اتفقوا بينكم مين الغمّاز.</div></div>';$('passPhone').classList.add('hidden');$('revealRole').classList.add('hidden');setTimeout(()=>{$('play').classList.add('hidden');$('after').classList.remove('hidden')},1200)}};
 $('startBtn').onclick=()=>{round=1;startRound()};
 function showDares(){$('dareArea').classList.remove('hidden');$('darePlayers').innerHTML='';names.forEach((n,i)=>{let d=document.createElement('div');d.className='player';let a=document.createElement('span');a.textContent=n;let b=document.createElement('button');b.className='secondary';b.textContent='اكشف حكمي';b.onclick=()=>{if(!dares[i])dares[i]=makeDare();$('dareReveal').innerHTML='';let box=document.createElement('div');let label=document.createElement('div');label.className='pill';label.textContent='حكم '+n;let p=document.createElement('div');p.className='dare';p.textContent=dares[i];let again=document.createElement('button');again.className='secondary';again.textContent='حكم بديل';again.onclick=()=>{dares[i]=makeDare();p.textContent=dares[i]};box.append(label,p,again);$('dareReveal').append(box)};d.append(a,b);$('darePlayers').append(d)})}
-$('showDares').onclick=showDares;$('nextRound').onclick=()=>{round++;startRound()};
+$('showDares').onclick=showDares;$('nextRound').onclick=()=>{if(names.length<3){backToSetup();return}round++;$('dareArea').classList.add('hidden');startRound()};
+function backToSetup(){$('after').classList.add('hidden');$('play').classList.add('hidden');$('setup').classList.remove('hidden')}
+$('backSetup').onclick=backToSetup;
+try{const s=JSON.parse(localStorage.getItem('eye_names')||'[]');if(Array.isArray(s))names=s.filter(x=>typeof x==='string').slice(0,10)}catch(e){}
 renderNames();
 </script>
 <script>
@@ -151,6 +160,7 @@ renderNames();
    tone(392,.35,'triangle',.045);
    tone(523,.55,'sine',.025,.12);
  };
+ document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){ctx.suspend()}else if(playing){ctx.resume()}});
  window.eyeMusicStartIfPlaying=()=>{if(playing&&ctx&&ctx.state==='suspended')ctx.resume();};
 })();
 </script>
